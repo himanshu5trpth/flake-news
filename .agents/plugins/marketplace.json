@@ -1,0 +1,13 @@
+{
+  "name": "flake-news-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "flake-news",
+      "source": "./",
+      "description": "Diagnose and repair flaky tests via controlled one-factor-at-a-time variation (order, PYTHONHASHSEED, TMPDIR, TZ), deterministic ddmin [polluter, victim] isolation, sanitized replay receipts, AST root-cause leads, and pre/post verification without @retry cover-ups."
+    }
+  ]
+}

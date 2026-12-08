@@ -1,0 +1,19 @@
+{
+  "name": "flake-news",
+  "version": "0.1.0",
+  "description": "Diagnose and repair flaky tests via controlled factor variation, ddmin [polluter, victim] isolation, sanitized replay receipts, AST root-cause ranking, and pre/post verification without @retry cover-ups.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/flake-news",
+  "license": "MIT",
+  "keywords": [
+    "ai-agent-skill",
+    "flaky-tests",
+    "delta-debugging",
+    "unittest",
+    "pytest",
+    "ci-diagnostics",
+    "flakehunt"
+  ]
+}

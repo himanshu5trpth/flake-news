@@ -1,0 +1,53 @@
+$ flakehunt --version
+Flake News (flakehunt) 0.1.0
+
+$ flakehunt hunt examples/haunted-test-suite/test_suite_flaky.py --receipt replay_receipt.json
+Flake News (flakehunt v0.1.0) -- Investigative Desk Dispatch
+Target   : C:\Users\himan\PycharmProjects\Here I make my Skills\flake-news\flake-news\examples\haunted-test-suite\test_suite_flaky.py [runner=unittest, tests=4]
+Verdict  : [ORDER_DEPENDENT_STATE_POLLUTION]
+Headline : Extra! Shared state leaked between tests; execution order altered the verdict.
+Press Note: "No fake news: retries just paint over the crime scene. Isolate the polluter and scrub the shared state."
+Trials   : 21/21 executed (PASS=16, FAIL=5, WARNING=0, NOT_RUN=0, UNKNOWN=0)
+Fail Rate: Wilson 95% CI [10.6%, 45.1%] | Budget cap: max_runs=24, 30.0s
+
+Factor Variation Matrix:
+  [FAIL   ] execution_order    | pass=4 fail=1 not_run=0 | Order-dependent differential observed: `test_suite_flaky.TestHauntedCheckoutSuite.test_03_guest_checkout_expects_clean_cache` failed in `forward` order but passed in isolation/alternate order.
+  [FAIL   ] pythonhashseed     | pass=4 fail=2 not_run=0 | Seed/hash-order differential observed across PYTHONHASHSEED values.
+  [PASS   ] temp_isolation     | pass=3 fail=0 not_run=0 | Isolated and shared TMPDIR trials produced identical outcomes.
+  [PASS   ] tz_offset          | pass=4 fail=0 not_run=0 | All tested TZ offsets produced consistent outcomes.
+  [PASS   ] ddmin_isolation    | pass=1 fail=2 not_run=0 | Isolated 3 tests down to 2 ([test_suite_flaky.TestHauntedCheckoutSuite.test_01_warm_promo_cache_leak -> test_suite_flaky.TestHauntedCheckoutSuite.test_03_guest_checkout_expects_clean_cache]).
+
+Order Isolation (ddmin):
+  Status  : [PASS] Isolated 3 tests down to 2 ([test_suite_flaky.TestHauntedCheckoutSuite.test_01_warm_promo_cache_leak -> test_suite_flaky.TestHauntedCheckoutSuite.test_03_guest_checkout_expects_clean_cache]).
+  Minimal : test_01_warm_promo_cache_leak -> test_03_guest_checkout_expects_clean_cache
+  Receipt : C:\Users\himan\AppData\Local\Temp\flakehunt-demo-6qy8b_cj\replay_receipt.json
+
+Ranked Root-Cause Leads:
+  #1 [HYPOTHESIS] mutated_module_global at app_cache.py:5 (_GLOBAL_DISCOUNT_CACHE)
+     Evidence : Module-level mutable `_GLOBAL_DISCOUNT_CACHE` defined at line 5 is mutated in set_promo_discount; tearDown/setUp present=False.
+     Fix      : Reset `_GLOBAL_DISCOUNT_CACHE` inside `setUp()`/`tearDown()` (or `addCleanup`), or instantiate a fresh object per test instead of sharing module state.
+     Policy   : REJECTED: Adding @retry / rerunfailures only paints over the crime scene and hides deterministic state leaks or seed sensitivity.
+  #2 [HYPOTHESIS] missing_test_teardown_isolation at test_suite_flaky.py:11 (test_01_warm_promo_cache_leak)
+     Evidence : Isolated polluter `test_01_warm_promo_cache_leak` (line 11) runs without a `setUp`/`tearDown` reset hook in `test_suite_flaky.py`.
+     Fix      : Add `setUp()` / `tearDown()` (or `self.addCleanup(...)`) in the TestCase to restore shared state before and after each test.
+     Policy   : REJECTED: Adding @retry / rerunfailures only paints over the crime scene and hides deterministic state leaks or seed sensitivity.
+  #3 [HYPOTHESIS] hash_order_set_iteration at test_suite_flaky.py:26 (list)
+     Evidence : Converts unordered set literal/comprehension via `list(...)` at line 26; order varies with PYTHONHASHSEED.
+     Fix      : Replace `list({...})` / `tuple({...})` with `sorted({...})` or an explicit list/tuple.
+     Policy   : REJECTED: Adding @retry / rerunfailures only paints over the crime scene and hides deterministic state leaks or seed sensitivity.
+
+Disclaimer: Finite reruns within --max-runs and --budget-sec cannot prove the absence of flakiness; a clean run only bounds failure probability within observed trials and varied factors.
+
+$ flakehunt replay replay_receipt.json
+Flake News (flakehunt v0.1.0) -- Receipt Replay
+Receipt    : C:\Users\himan\AppData\Local\Temp\flakehunt-demo-6qy8b_cj\replay_receipt.json
+Sequence   : test_01_warm_promo_cache_leak -> test_03_guest_checkout_expects_clean_cache
+Env        : {'PYTHONHASHSEED': '0', 'TZ': 'UTC'}
+Reproduced : YES (sequence failed as recorded)
+Solo Pass  : True
+
+$ flakehunt hunt examples/haunted-test-suite/test_suite_flaky.py --format html --output flake-gazette.html
+Wrote report to C:\Users\himan\AppData\Local\Temp\flakehunt-demo-6qy8b_cj\flake-gazette.html
+
+$ flakehunt verify examples/haunted-test-suite/test_suite_repaired.py --quiet
+flakehunt: test_suite_repaired.py | CONSISTENT_PASS | 21 PASS, 0 FAIL, 0 NOT_RUN | Wilson 95% fail CI [0.0%, 15.5%]

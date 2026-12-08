@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "flake-news-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "metadata": {
+    "description": "Install Flake News (/flakehunt) directly from GitHub.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "flake-news",
+      "source": "./",
+      "description": "Diagnose flaky tests with controlled factor variation, ddmin [polluter, victim] isolation, sanitized replay receipts, AST root-cause ranking, and pre/post verification without @retry cover-ups."
+    }
+  ]
+}

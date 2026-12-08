@@ -1,0 +1,9 @@
+{
+  "max_runs": 24,
+  "budget_sec": 30.0,
+  "seed": 0,
+  "runner": "auto",
+  "fail_on_flake": false,
+  "format": "terminal",
+  "verbose": true
+}

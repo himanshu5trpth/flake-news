@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flake-news"
+version = "0.1.0"
+description = "Investigate flaky tests with controlled factor variation, ddmin [polluter, victim] order isolation, sanitized replay receipts, AST root-cause ranking, and pre/post verification without @retry band-aids."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = ["flaky-tests", "delta-debugging", "unittest", "pytest", "ci-diagnostics", "ai-agent-skill"]
+
+[project.optional-dependencies]
+pytest = ["pytest>=7.0", "pytest-randomly>=3.12", "pytest-replay>=1.5"]
+
+[project.urls]
+Homepage = "https://github.com/himanshu5trpth/flake-news"
+Repository = "https://github.com/himanshu5trpth/flake-news"
+
+[project.scripts]
+flakehunt = "flakehunt:main"
+
+[tool.setuptools]
+package-dir = { "" = "flake-news/scripts" }
+py-modules = ["flakehunt"]
+packages = ["engine"]

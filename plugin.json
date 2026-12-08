@@ -1,0 +1,18 @@
+{
+  "name": "flake-news",
+  "displayName": "Flake News",
+  "version": "0.1.0",
+  "description": "Diagnose and repair flaky tests via controlled one-factor-at-a-time variation (order, PYTHONHASHSEED, TMPDIR, TZ), deterministic ddmin [polluter, victim] isolation, sanitized replay receipts, AST root-cause leads, and pre/post verification without @retry cover-ups.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "homepage": "https://github.com/himanshu5trpth/flake-news",
+  "repository": "https://github.com/himanshu5trpth/flake-news",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Run /flakehunt on my test suite to isolate order-dependent pollution and seed sensitivity",
+    "Minimize a failing test order into a [polluter, victim] pair and generate replay_receipt.json",
+    "Verify my repaired test suite under identical trials and export an HTML Investigative Flake Gazette"
+  ]
+}
