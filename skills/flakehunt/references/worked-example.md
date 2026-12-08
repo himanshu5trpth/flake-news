@@ -30,7 +30,7 @@ flakehunt fix examples/haunted-test-suite/test_suite_flaky.py --dry-run
 
 Proposed changes:
 - Add `setUp()` and `tearDown()` calling `app_cache.reset_cache()`.
-- Replace `list({"a", "b", "c", "d", "e", "f"})` with deterministic `sorted(...)`.
+- Replace `list({"alpha", "amber", "lotus", "nexus"})` with deterministic `sorted(...)`.
 - Explicitly reject `@retry` or `pytest-rerunfailures`.
 
 ## Step 4: Pre/Post Verification Matrix

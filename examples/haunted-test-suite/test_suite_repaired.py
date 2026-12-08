@@ -25,8 +25,8 @@ class TestRepairedCheckoutSuite(unittest.TestCase):
         self.assertEqual(app_cache.compute_checkout_total(100.0, "guest"), 100.0)
 
     def test_04_sorted_shard_order_deterministic(self) -> None:
-        first_shard = sorted({"a", "b", "c", "d", "e", "f"})[0]
-        self.assertEqual(first_shard, "a")
+        first_shard = sorted({"alpha", "amber", "lotus", "nexus"})[0]
+        self.assertEqual(first_shard, "alpha")
 
 
 if __name__ == "__main__":

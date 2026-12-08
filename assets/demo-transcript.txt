@@ -7,12 +7,12 @@ Target   : C:\Users\himan\PycharmProjects\Here I make my Skills\flake-news\flake
 Verdict  : [ORDER_DEPENDENT_STATE_POLLUTION]
 Headline : Extra! Shared state leaked between tests; execution order altered the verdict.
 Press Note: "No fake news: retries just paint over the crime scene. Isolate the polluter and scrub the shared state."
-Trials   : 21/21 executed (PASS=16, FAIL=5, WARNING=0, NOT_RUN=0, UNKNOWN=0)
-Fail Rate: Wilson 95% CI [10.6%, 45.1%] | Budget cap: max_runs=24, 30.0s
+Trials   : 21/21 executed (PASS=13, FAIL=8, WARNING=0, NOT_RUN=0, UNKNOWN=0)
+Fail Rate: Wilson 95% CI [20.8%, 59.1%] | Budget cap: max_runs=24, 30.0s
 
 Factor Variation Matrix:
   [FAIL   ] execution_order    | pass=4 fail=1 not_run=0 | Order-dependent differential observed: `test_suite_flaky.TestHauntedCheckoutSuite.test_03_guest_checkout_expects_clean_cache` failed in `forward` order but passed in isolation/alternate order.
-  [FAIL   ] pythonhashseed     | pass=4 fail=2 not_run=0 | Seed/hash-order differential observed across PYTHONHASHSEED values.
+  [FAIL   ] pythonhashseed     | pass=1 fail=5 not_run=0 | Seed/hash-order differential observed across PYTHONHASHSEED values.
   [PASS   ] temp_isolation     | pass=3 fail=0 not_run=0 | Isolated and shared TMPDIR trials produced identical outcomes.
   [PASS   ] tz_offset          | pass=4 fail=0 not_run=0 | All tested TZ offsets produced consistent outcomes.
   [PASS   ] ddmin_isolation    | pass=1 fail=2 not_run=0 | Isolated 3 tests down to 2 ([test_suite_flaky.TestHauntedCheckoutSuite.test_01_warm_promo_cache_leak -> test_suite_flaky.TestHauntedCheckoutSuite.test_03_guest_checkout_expects_clean_cache]).
@@ -20,7 +20,7 @@ Factor Variation Matrix:
 Order Isolation (ddmin):
   Status  : [PASS] Isolated 3 tests down to 2 ([test_suite_flaky.TestHauntedCheckoutSuite.test_01_warm_promo_cache_leak -> test_suite_flaky.TestHauntedCheckoutSuite.test_03_guest_checkout_expects_clean_cache]).
   Minimal : test_01_warm_promo_cache_leak -> test_03_guest_checkout_expects_clean_cache
-  Receipt : C:\Users\himan\AppData\Local\Temp\flakehunt-demo-6qy8b_cj\replay_receipt.json
+  Receipt : C:\Users\himan\AppData\Local\Temp\flakehunt-demo-hgr8vsys\replay_receipt.json
 
 Ranked Root-Cause Leads:
   #1 [HYPOTHESIS] mutated_module_global at app_cache.py:5 (_GLOBAL_DISCOUNT_CACHE)
@@ -40,14 +40,14 @@ Disclaimer: Finite reruns within --max-runs and --budget-sec cannot prove the ab
 
 $ flakehunt replay replay_receipt.json
 Flake News (flakehunt v0.1.0) -- Receipt Replay
-Receipt    : C:\Users\himan\AppData\Local\Temp\flakehunt-demo-6qy8b_cj\replay_receipt.json
+Receipt    : C:\Users\himan\AppData\Local\Temp\flakehunt-demo-hgr8vsys\replay_receipt.json
 Sequence   : test_01_warm_promo_cache_leak -> test_03_guest_checkout_expects_clean_cache
 Env        : {'PYTHONHASHSEED': '0', 'TZ': 'UTC'}
 Reproduced : YES (sequence failed as recorded)
 Solo Pass  : True
 
 $ flakehunt hunt examples/haunted-test-suite/test_suite_flaky.py --format html --output flake-gazette.html
-Wrote report to C:\Users\himan\AppData\Local\Temp\flakehunt-demo-6qy8b_cj\flake-gazette.html
+Wrote report to C:\Users\himan\AppData\Local\Temp\flakehunt-demo-hgr8vsys\flake-gazette.html
 
 $ flakehunt verify examples/haunted-test-suite/test_suite_repaired.py --quiet
 flakehunt: test_suite_repaired.py | CONSISTENT_PASS | 21 PASS, 0 FAIL, 0 NOT_RUN | Wilson 95% fail CI [0.0%, 15.5%]

@@ -23,8 +23,8 @@ class TestHauntedCheckoutSuite(unittest.TestCase):
 
     def test_04_set_iteration_shard_order(self) -> None:
         """Seed-sensitive: depends on unordered set iteration order under PYTHONHASHSEED."""
-        first_shard = list({"a", "b", "c", "d", "e", "f"})[0]
-        self.assertEqual(first_shard, "d")
+        first_shard = list({"alpha", "amber", "lotus", "nexus"})[0]
+        self.assertEqual(first_shard, "alpha")
 
 
 if __name__ == "__main__":
