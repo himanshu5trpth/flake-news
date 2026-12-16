@@ -128,6 +128,25 @@ Finite reruns cannot prove the absence of flakiness. Every Flake News report pri
 
 Supported options: `--target`, `--max-runs`, `--budget-sec`, `--seed`, `--runner {auto,unittest,pytest}`, `--fail-on-flake`, `--receipt`, `--baseline`, `--apply`, `--config`, `--output`, `--format {terminal,json,markdown,html}`, `--verbose`, `--quiet`, `--dry-run`, `--help`, `--version`.
 
+### Start with failures from CI
+
+Give `hunt` a local JUnit report from the same test suite:
+
+```shell
+flakehunt hunt tests/ --junit-xml ci-results.xml --max-runs 4
+```
+
+Matched failures and errors are tried solo early, with the normal discovery-order trial
+between the first solo check and any remaining ones. This uses the same trial budget as
+the rest of the investigation; with two runs, the first matching test can be tried solo and
+in the suite order. The trial ledger labels these solo checks `junit-solo`. A test suite with
+only one discovered test has no separate order comparison.
+
+The report is a hint, not evidence of a local failure. Only tests discovered in the
+target can run. Duplicate or unmatched results do not add trials, and passing and
+skipped results do not affect priority. Use UTF-8 JUnit XML, up to 4 MiB, with no
+document type declaration.
+
 ## Testing
 
 Run the standard-library test suite from the repository root:

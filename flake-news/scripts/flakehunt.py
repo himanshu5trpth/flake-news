@@ -17,6 +17,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from engine.factor_probes import run_factor_matrix, wilson_interval
+from engine.junit_input import CaseKey, match_junit_victims, read_junit_failures
 from engine.models import (
     ALIAS,
     FINITE_BUDGET_DISCLAIMER,
@@ -157,6 +158,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_hunt = sub.add_parser("hunt", parents=[sub_common], help="Run full investigation: vary factors, isolate [polluter, victim], rank hypotheses.")
     p_hunt.add_argument("target", nargs="?", default=None, help="Path to test file or directory.")
+    p_hunt.add_argument(
+        "--junit-xml", type=Path, metavar="FILE",
+        help="Prioritize discovered tests that failed in a local JUnit XML report.",
+    )
 
     p_vary = sub.add_parser("vary", parents=[sub_common], help="Run controlled one-factor-at-a-time variation matrix.")
     p_vary.add_argument("target", nargs="?", default=None, help="Path to test file or directory.")
@@ -198,6 +203,7 @@ def _run_investigation(
     receipt_path: Path | None,
     dry_run: bool,
     include_repeats: bool = True,
+    junit_failures: set[CaseKey] | None = None,
 ) -> FlakeReport:
     resolved_runner = resolve_runner(target_path, runner_req)
     discovered, disc_err = discover_tests(target_path, runner=resolved_runner)
@@ -226,6 +232,10 @@ def _run_investigation(
             timestamp=now_iso,
         )
 
+    priority_victims = (
+        match_junit_victims(discovered, junit_failures, runner=resolved_runner) if junit_failures else []
+    )
+
     runner = TrialRunner(
         target_path,
         runner=resolved_runner,
@@ -238,6 +248,7 @@ def _run_investigation(
             discovered,
             base_seed=seed,
             include_repeats=include_repeats,
+            priority_victims=priority_victims,
         )
         experiments: list[FactorExperiment] = matrix["experiments"]
         ledger: list[TrialResult] = matrix["ledger"]
@@ -618,6 +629,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     # `hunt` or `vary`
+    junit_failures = None
+    if cmd == "hunt" and args.junit_xml is not None:
+        try:
+            junit_failures = read_junit_failures(args.junit_xml)
+        except (OSError, ValueError) as err:
+            sys.stderr.write(f"JUnit XML error: {err}\n")
+            return 2
+
     run_ddmin = cmd == "hunt"
     receipt_path = Path(receipt_arg) if receipt_arg else None
     report = _run_investigation(
@@ -629,6 +648,7 @@ def main(argv: list[str] | None = None) -> int:
         run_ddmin=run_ddmin,
         receipt_path=receipt_path,
         dry_run=dry_run,
+        junit_failures=junit_failures,
     )
     _write_or_print(_render_report(report, fmt, verbose=verbose, quiet=quiet), output_path, dry_run=dry_run)
     if fail_on_flake and report.verdict != VERDICT_CONSISTENT_PASS:

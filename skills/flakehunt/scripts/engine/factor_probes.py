@@ -6,6 +6,7 @@ import math
 import random
 from typing import Any
 
+from .junit_input import junit_case_key
 from .models import (
     FactorExperiment,
     STATUS_FAIL,
@@ -102,6 +103,7 @@ def run_factor_matrix(
     *,
     base_seed: int = 0,
     include_repeats: bool = True,
+    priority_victims: list[str] | None = None,
 ) -> dict[str, Any]:
     """Run controlled one-factor-at-a-time variation matrix and collect every trial."""
     ledger: list[TrialResult] = []
@@ -134,10 +136,12 @@ def run_factor_matrix(
             order_variants.append((f"shuffled-seed-{base_seed + 29}", shuf2))
 
     order_trials: list[TrialResult] = []
+    solo_checks_done: set[str] = set()
     base_env = {"PYTHONHASHSEED": base_seed_str, "TZ": "UTC"}
-    for label, order in order_variants:
+
+    def run_order(label: str, order: list[str], *, probe_name: str = "order_probe") -> TrialResult:
         tr = runner.run_trial(
-            probe_name="order_probe",
+            probe_name=probe_name,
             factor_name="execution_order",
             factor_value=label,
             test_order=order,
@@ -146,25 +150,50 @@ def run_factor_matrix(
         )
         order_trials.append(tr)
         ledger.append(tr)
+        return tr
 
-    # If a multi-test sequence failed on a victim, run that victim solo to prove order-dependence
-    failing_multi = [t for t in order_trials if t.status == STATUS_FAIL and t.first_failure_node]
-    passing_multi = [t for t in order_trials if t.status == STATUS_PASS]
-    solo_checks_done: set[str] = set()
-    for ft in failing_multi:
-        victim = ft.first_failure_node
-        if victim not in solo_checks_done and len(ft.test_order) > 1:
-            solo_checks_done.add(victim)
-            solo_tr = runner.run_trial(
-                probe_name="order_solo_check",
-                factor_name="execution_order",
-                factor_value=f"solo:{victim}",
-                test_order=[victim],
-                env_overrides=base_env,
-                temp_mode="isolated",
-            )
-            order_trials.append(solo_tr)
-            ledger.append(solo_tr)
+    def check_solo(victim: str, label: str) -> None:
+        solo_checks_done.add(victim)
+        run_order(f"{label}:{victim}", [victim], probe_name="order_solo_check")
+
+    # Intersect again at the scheduling boundary. Run the first hint solo before
+    # the normal forward trial, then use that same forward trial for every hint.
+    priority_set = set(priority_victims or ())
+    priority = [node for node in dict.fromkeys(discovered_tests) if node in priority_set]
+    if len(discovered_tests) < 2:
+        priority = []
+    if priority:
+        check_solo(priority[0], "junit-solo")
+
+    multi_trials: list[TrialResult] = []
+    for label, order in order_variants:
+        multi_trials.append(run_order(label, order))
+        if label == "forward":
+            for victim in priority[1:]:
+                if not runner.has_budget():
+                    break
+                check_solo(victim, "junit-solo")
+
+    # For a JUnit-guided investigation, use the discovered ID even if the
+    # local pytest adapter reports a classname/name pair for this trial.
+    def observed_victim(trial: TrialResult) -> str:
+        node = trial.first_failure_node
+        if not priority or node in trial.test_order:
+            return node
+        if trial.runner == "pytest":
+            matches = [n for n in trial.test_order if "::".join(junit_case_key(n, "pytest")) == node]
+            if len(matches) == 1:
+                return matches[0]
+        return ""
+
+    # If a multi-test sequence failed on a victim, run that victim solo to prove order-dependence.
+    failing_multi = [
+        (t, observed_victim(t)) for t in multi_trials if t.status == STATUS_FAIL and t.first_failure_node
+    ]
+    passing_multi = [t for t in multi_trials if t.status == STATUS_PASS]
+    for ft, victim in failing_multi:
+        if victim and victim not in solo_checks_done and len(ft.test_order) > 1:
+            check_solo(victim, "solo")
 
     order_diff = False
     order_victim = ""
@@ -175,11 +204,13 @@ def run_factor_matrix(
         for t in order_trials
         if t.probe_name == "order_solo_check" and t.status == STATUS_PASS and t.test_order
     }
-    for ft in failing_multi:
-        if passing_multi or ft.first_failure_node in solo_passed_nodes:
+    failing_order_label = ""
+    for ft, victim in failing_multi:
+        if victim and (passing_multi or victim in solo_passed_nodes):
             order_diff = True
-            order_victim = ft.first_failure_node
+            order_victim = victim
             failing_sequence = list(ft.test_order)
+            failing_order_label = ft.factor_value
             break
 
     if order_diff:
@@ -198,8 +229,8 @@ def run_factor_matrix(
             summary_pass=f"All executed orders passed cleanly ({len(order_trials)} order trials).",
             summary_fail=(
                 f"Order-dependent differential observed: `{order_victim}` failed in "
-                f"`{failing_multi[0].factor_value}` order but passed in isolation/alternate order."
-                if order_diff and failing_multi
+                f"`{failing_order_label}` order but passed in isolation/alternate order."
+                if order_diff
                 else "All executed orders failed (consistent failure, not order-differential)."
             ),
             summary_warning=(
